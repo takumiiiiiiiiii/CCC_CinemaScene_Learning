@@ -125,6 +125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b87d7e872a20042fb8ebfeb2c3a18d96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Block
+  blockType: 1
   blockParent: {fileID: 0}
   blockPrefab_Grass: {fileID: 2692611276029315101, guid: e60fa128a092043a4baec992fddb0805, type: 3}
   blockPrefab_Stone: {fileID: 7953112873151231568}

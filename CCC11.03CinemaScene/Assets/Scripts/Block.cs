@@ -4,13 +4,16 @@ using UnityEngine;
 
 public class Block : MonoBehaviour
 {
+    public BlockType blockType;    
     public Transform blockParent;
     public GameObject blockPrefab_Grass;
     public GameObject blockPrefab_Stone;
     public GameObject blockPrefab_Wood;
+
     private Renderer cubeRenderer;
     private Color originalColor;
     private Collider blockCollider;
+    
 
     void Awake()
     {
@@ -25,6 +28,7 @@ public class Block : MonoBehaviour
         if (Input.GetMouseButtonDown(1))
         {
             Destroy(this.gameObject);
+            
         }
     }
 
@@ -32,6 +36,7 @@ public class Block : MonoBehaviour
     private void OnMouseExit()
     {
         cubeRenderer.material.color = originalColor;
+        
     }
 
     private void OnMouseDown()
@@ -54,22 +59,22 @@ public class Block : MonoBehaviour
             // 1のキーが押されている時に左クリックでBlock_Woodを生成
             if (Input.GetKey(KeyCode.Alpha1))
             {
-                CreateCube(blockPrefab_Grass,spawnPosition);
+                CreateCube(blockPrefab_Grass,spawnPosition,BlockType.Grass);
             }
             // 2のキーが押されている時に左クリックでBlock_Woodを生成
             if (Input.GetKey(KeyCode.Alpha2))
             {
-                CreateCube(blockPrefab_Stone, spawnPosition);
+                CreateCube(blockPrefab_Stone, spawnPosition,BlockType.Stone);
             }
             // 3のキーが押されている時に左クリックでBlock_Woodを生成
             if (Input.GetKey(KeyCode.Alpha3))
             {
-                CreateCube(blockPrefab_Wood, spawnPosition);
+                CreateCube(blockPrefab_Wood, spawnPosition,BlockType.Wood);
             }
         }
     }
 
-    void CreateCube(GameObject prefab, UnityEngine.Vector3 spawnPosition)
+    void CreateCube(GameObject prefab, UnityEngine.Vector3 spawnPosition,BlockType type)
     {
         if (cubeRenderer != null)
         {
@@ -78,7 +83,16 @@ public class Block : MonoBehaviour
         GameObject obj = Instantiate(
             prefab,
             spawnPosition,
-            UnityEngine.Quaternion.identity
+            UnityEngine.Quaternion.identity,
+            transform.parent
         );
+
+        // 生成したブロックの種類を設定
+        Block block = obj.GetComponent<Block>();
+
+        if (block != null)
+        {
+            block.blockType = type;
+        }
     }
 }
