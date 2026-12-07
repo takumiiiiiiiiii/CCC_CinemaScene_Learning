@@ -4,30 +4,28 @@ using UnityEngine;
 
 public class BlockSaveManager : MonoBehaviour
 {
+    // ブロックの種類に応じたPrefabを設定する
     [Header("Block Prefabs")]
     public GameObject blockPrefab_Grass;
     public GameObject blockPrefab_Stone;
     public GameObject blockPrefab_Wood;
-
+    // 親オブジェクトのTransformを設定する
     [Header("Block Parent")]
+
     public Transform blockParent;
 
-    private string SavePath =>
-        Path.Combine(Application.persistentDataPath, "stage.json");
-
-
-    // JSONに保
-    public void SaveBlocks()
+    // json保存をする
+    public void SaveBlocks(string path)
     {
+       //データのリストを作る
         BlockDataList dataList = new BlockDataList();
-
         // 親オブジェクト以下のBlockをすべて取得
         Block[] blocks = blockParent.GetComponentsInChildren<Block>();
         //blocks内のすべてのBlockでループ
         foreach (Block block in blocks)
         {
-            BlockData data = new BlockData();
             //各情報を空のdataに書き込む
+            BlockData data = new BlockData();
             data.type = block.blockType;
             data.position = block.transform.position;
             data.rotation = block.transform.eulerAngles;
@@ -35,33 +33,30 @@ public class BlockSaveManager : MonoBehaviour
             //データリストに追加
             dataList.blocks.Add(data);
         }
-
         // JSONに変換
         string json = JsonUtility.ToJson(dataList, true);
-
         // ファイルに書き込み
-        File.WriteAllText(SavePath, json);
+        File.WriteAllText(path, json);
 
-        Debug.Log("Save Complete : " + SavePath);
+        Debug.Log("Save Complete : " + path);
     }
 
 
-    // JSONを読み込んで復元
-    public void LoadBlocks()
+    // JSON読み込み
+    public void LoadBlocks(string path)
     {
-        //ファイルが存在するか確かめる
-        if (!File.Exists(SavePath))
+        // ファイルが存在するか確かめる
+        if (!File.Exists(path))
         {
             Debug.LogWarning("Save file not found.");
             return;
         }
-
         // JSON読み込み
-        string json = File.ReadAllText(SavePath);
-
+        string json = File.ReadAllText(path);
+        // JSONをBlockDataList形式に変換
         BlockDataList dataList =
             JsonUtility.FromJson<BlockDataList>(json);
-
+        // データが正しいか確認
         if (dataList == null || dataList.blocks == null)
         {
             Debug.LogWarning("Invalid save data.");
@@ -74,21 +69,21 @@ public class BlockSaveManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        // 保存データからブロックを再生成
+        // ブロックを復元
         foreach (BlockData data in dataList.blocks)
         {
             CreateBlock(data);
         }
 
-        Debug.Log("Load Complete");
+        Debug.Log("Load Complete : " + path);
     }
 
-
-    // 種類に応じてPrefabを生成
+    // ブロックを生成する
     private void CreateBlock(BlockData data)
     {
+        
         GameObject prefab = null;
-        //オブジェクトのタイプを切り替え
+        // 種類に応じてPrefabを選択
         switch (data.type)
         {
             case BlockType.Grass:
@@ -103,25 +98,25 @@ public class BlockSaveManager : MonoBehaviour
                 prefab = blockPrefab_Wood;
                 break;
         }
-        //プレハブが空の場合
+        // Prefabが見つからない場合は警告を出す
         if (prefab == null)
         {
             Debug.LogWarning("Prefab not found : " + data.type);
             return;
         }
-
-        //プレハブを生成する
+        // プレハブを生成
         GameObject obj = Instantiate(
             prefab,
             data.position,
             Quaternion.Euler(data.rotation),
             blockParent
         );
-        //スケールを適用する
+        // スケールを設定
         obj.transform.localScale = data.scale;
-
-        //ブロックタイプを設定する
+        
+        // Blockコンポーネントを取得
         Block block = obj.GetComponent<Block>();
+        // Blockコンポーネントが存在する場合は種類を設定
         if (block != null)
         {
             block.blockType = data.type;
